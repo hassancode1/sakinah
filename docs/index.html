@@ -3,239 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sakinah · سكينة — prayer times, tasbih and duas for Claude Code</title>
-<meta name="description" content="A Claude Code plugin for prayer reminders, a tasbih counter, duas and encouragement, in Arabic and English.">
+<title>Sakinah · سكينة — prayer times and dhikr for Claude Code</title>
+<meta name="description" content="A Claude Code plugin that shows the next prayer, counts your tasbih and keeps a dua in view, in Arabic and English.">
 <meta property="og:title" content="Sakinah · سكينة">
-<meta property="og:description" content="Prayer times, tasbih, duas and encouragement for Claude Code, in Arabic and English.">
+<meta property="og:description" content="Prayer times and dhikr, right under your prompt in Claude Code.">
 <meta property="og:image" content="https://hassancode1.github.io/sakinah/icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
+  /* Paper and ink, one gold. */
   :root {
-    --sky: #0e1825;
-    --sky-2: #15233a;
-    --line: #22324a;
-    --gold: #d7af5f;
-    --gold-soft: #f0d595;
-    --ivory: #fbf3dc;
-    --text: #d4d8df;
-    --muted: #8a94a6;
-    --faint: #3a465a;
-    --amber: #ffaf33;
+    --page: #ffffff;
+    --raised: #f6f3ed;
+    --line: rgba(31, 27, 22, 0.09);
+    --text: #1f1b16;
+    --text-2: #5e554a;
+    --muted: #7b7266;
+    --gold: #9a6b1f;         /* gold as ink: 5.1:1 on white */
+    --term: #0d1117;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: radial-gradient(1200px 700px at 50% -10%, #1c2e47 0%, var(--sky) 60%) fixed, var(--sky);
+    background: var(--page);
     color: var(--text);
-    font: 16px/1.65 Inter, system-ui, -apple-system, sans-serif;
+    font: 16px/1.6 "Instrument Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--gold-soft); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
   .ar { font-family: Amiri, serif; direction: rtl; unicode-bidi: isolate; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
-  /* Nav */
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--ivory); font-weight: 600; }
-  .brand img { width: 30px; height: 30px; border-radius: 7px; }
-  nav .links { display: flex; gap: 24px; font-size: 15px; }
-  nav .links a { color: var(--muted); }
-  nav .links a:hover { color: var(--ivory); text-decoration: none; }
+  /* Navigation */
+  nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 6px; }
+  .brand .ar { color: var(--muted); font-weight: 400; font-size: 18px; }
+  nav .links { display: flex; align-items: center; gap: 24px; font-size: 15px; }
+  nav .links a { color: var(--text-2); text-decoration: none; transition: color 150ms var(--ease); }
+  nav .links a:hover { color: var(--text); }
 
   /* Hero */
-  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 56px 0 72px; }
-  .hero > *, .split > *, .step > div { min-width: 0; }
-  .hero h1 { font-family: Fraunces, serif; font-weight: 600; font-size: 54px; line-height: 1.08; color: var(--ivory); margin: 0 0 6px; letter-spacing: -0.01em; }
-  .hero h1 .ar { font-size: 50px; color: var(--gold); font-weight: 700; margin-left: 18px; display: inline-block; }
-  .hero .lead { font-size: 19px; color: var(--text); margin: 18px 0 28px; max-width: 480px; }
-  .ayah { border-inline-start: 2px solid var(--gold); padding: 2px 0 2px 16px; margin: 0 0 30px; }
-  .ayah .ar { display: block; font-size: 24px; color: var(--ivory); text-align: left; }
-  .ayah small { color: var(--muted); font-size: 14px; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px; }
-  .btn.primary { background: var(--gold); color: #1a1408; }
-  .btn.primary:hover { background: var(--gold-soft); text-decoration: none; }
-  .btn.ghost { border: 1px solid var(--line); color: var(--ivory); }
-  .btn.ghost:hover { border-color: var(--gold); text-decoration: none; }
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; padding: 80px 0 96px; }
+  .hero > * { min-width: 0; }
+  h1 { font-family: Newsreader, serif; font-weight: 400; font-size: 60px; line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 20px; }
+  .lead { font-size: 19px; line-height: 30px; color: var(--text-2); margin: 0 0 32px; max-width: 34rem; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 10px; font-weight: 500; font-size: 15px; text-decoration: none; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--text); color: #fff; }
+  .btn.primary:hover { background: #3a332b; }
+  .btn.secondary { background: var(--page); border: 1px solid var(--line); }
+  .btn.secondary:hover { border-color: rgba(31, 27, 22, 0.24); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-  /* Terminal */
-  .term { background: #0a0f17; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
-  .term .bar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid #161f2d; }
-  .term .bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a3445; }
-  .term pre { margin: 0; padding: 20px 20px 22px; font: 13px/1.75 "JetBrains Mono", ui-monospace, monospace; color: var(--text); overflow-x: auto; white-space: pre; }
-  .t-ivory { color: var(--ivory); font-weight: 600; }
-  .t-gold { color: var(--gold); }
-  .t-muted { color: var(--muted); }
-  .t-faint { color: var(--faint); }
-  .t-italic { color: #f2d6b0; font-style: italic; }
-  .t-ar { font-family: Amiri, serif; font-size: 15px; direction: rtl; unicode-bidi: isolate; }
-  .term .prompt { color: var(--muted); }
-  .term .caption { padding: 0 20px 18px; font-size: 13px; color: var(--muted); font-family: Inter, sans-serif; }
+  /* The terminal: the one rich element */
+  .term { background: var(--term); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06); overflow: hidden; }
+  .term .bar { display: flex; gap: 8px; padding: 14px 16px; }
+  .term .bar i { width: 12px; height: 12px; border-radius: 50%; background: #262c36; }
+  .term .body { padding: 4px 24px 24px; }
+  .prompt { border: 1px solid #262c36; border-radius: 8px; padding: 12px 16px; font: 13px/20px "JetBrains Mono", monospace; color: #c9d1d9; margin-bottom: 20px; }
+  .prompt b { color: #6e7681; font-weight: 400; margin-right: 8px; }
+  .sl { font: 13px/24px "JetBrains Mono", monospace; color: #c9d1d9; white-space: pre; overflow-x: auto; margin: 0; font-variant-numeric: tabular-nums; }
+  .sl .iv { color: #fbf3dc; font-weight: 500; }
+  .sl .gd { color: #d7af5f; }
+  .sl .mu { color: #8b949e; }
+  .sl .fa { color: #30363d; }
+  .sl .ar { font-size: 15px; }
+  .caption { font-size: 14px; color: var(--muted); margin: 12px 0 0; text-align: center; }
 
   /* Sections */
-  section { padding: 64px 0; border-top: 1px solid #1a2639; }
-  .kicker { color: var(--gold); font-size: 14px; font-weight: 600; margin: 0 0 8px; }
-  h2 { font-family: Fraunces, serif; font-weight: 600; font-size: 34px; color: var(--ivory); margin: 0 0 14px; line-height: 1.2; }
-  .sub { color: var(--muted); max-width: 620px; margin: 0 0 36px; }
+  section { padding: 96px 0; border-top: 1px solid var(--line); }
+  h2 { font-family: Newsreader, serif; font-weight: 400; font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .intro { color: var(--text-2); max-width: 36rem; margin: 0 0 48px; font-size: 17px; }
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .card { background: rgba(21, 35, 58, .55); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-  .card .glyph { color: var(--gold); font-size: 22px; line-height: 1; margin-bottom: 14px; display: block; }
-  .card h3 { margin: 0 0 6px; font-size: 17px; color: var(--ivory); font-weight: 600; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-  .card code { font: 13px "JetBrains Mono", monospace; color: var(--gold-soft); }
+  /* What you get: a plain list, like a timetable */
+  .rows { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 220px 1fr 220px; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .row h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  .row p { margin: 0; color: var(--text-2); font-size: 15px; }
+  .row .cmd { font: 13px "JetBrains Mono", monospace; color: var(--muted); text-align: right; }
+  .key { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 500 13px/20px "Instrument Sans", sans-serif; color: var(--text); background: var(--raised); }
 
   /* Tasbih sets */
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
-  .sets { list-style: none; margin: 0; padding: 0; }
-  .sets li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid #1a2639; }
-  .sets .name { color: var(--ivory); font-weight: 500; }
-  .sets .n { color: var(--gold); font: 600 14px "JetBrains Mono", monospace; text-align: right; }
-  .sets .ar { grid-column: 1 / -1; text-align: left; font-size: 20px; color: var(--text); }
-  .sets .src { color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
-  .key { display: inline-block; min-width: 34px; padding: 4px 10px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; font: 600 15px Inter, sans-serif; color: var(--ivory); background: var(--sky-2); text-align: center; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 13px; font-weight: 500; color: var(--muted); padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+  td { padding: 16px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; font-size: 15px; }
+  td.ar { font-size: 22px; text-align: right; padding-left: 24px; }
+  td.n { font: 500 14px "JetBrains Mono", monospace; color: var(--gold); text-align: right; white-space: nowrap; padding-left: 24px; }
+  td.src { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; padding-left: 24px; }
+  th.r { text-align: right; }
+  .note { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
 
   /* Install */
-  .steps { display: grid; gap: 16px; max-width: 720px; }
-  .step { display: grid; grid-template-columns: 34px 1fr; gap: 16px; align-items: start; }
-  .step .num { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center; font-weight: 600; font-size: 15px; }
-  .step h3 { margin: 4px 0 8px; font-size: 17px; color: var(--ivory); font-weight: 600; }
-  .step p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
-  .code { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0a0f17; border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 12px 16px; margin-bottom: 8px; }
-  .code code { font: 14px "JetBrains Mono", monospace; color: var(--ivory); overflow-x: auto; white-space: nowrap; }
-  .copy { flex: none; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 7px; padding: 5px 10px; font: 500 13px Inter, sans-serif; cursor: pointer; }
-  .copy:hover { color: var(--ivory); border-color: var(--gold); }
-  .copy.done { color: var(--gold); border-color: var(--gold); }
+  .steps { display: grid; gap: 40px; max-width: 720px; }
+  .step h3 { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+  .step h3 .mono { color: var(--gold); margin-right: 8px; font-size: 14px; }
+  .step p { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
+  .code { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--raised); border-radius: 10px; padding: 8px 8px 8px 16px; margin-bottom: 8px; }
+  .code code { font: 14px/24px "JetBrains Mono", monospace; overflow-x: auto; white-space: nowrap; }
+  .copy { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--text-2); font: 500 13px "Instrument Sans", sans-serif; cursor: pointer; transition: color 150ms var(--ease), border-color 150ms var(--ease); }
+  .copy:hover { color: var(--text); border-color: rgba(31, 27, 22, 0.24); }
 
   /* Privacy */
-  .privacy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .facts h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+  .facts p { margin: 0; color: var(--text-2); font-size: 15px; }
 
-  footer { border-top: 1px solid #1a2639; padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
-  footer .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--text-2); }
   footer .ar { font-size: 18px; color: var(--gold); }
 
-  @media (max-width: 860px) {
-    .hero, .split { grid-template-columns: 1fr; gap: 36px; }
-    .hero { padding-top: 24px; }
-    .hero h1 { font-size: 42px; }
-    .hero h1 .ar { font-size: 38px; }
-    .grid, .privacy { grid-template-columns: 1fr; }
-    nav .links a.hide-sm { display: none; }
-    .term pre { font-size: 11.5px; }
+  @media (max-width: 880px) {
+    .wrap { padding: 0 24px; }
+    .hero { grid-template-columns: 1fr; gap: 48px; padding: 48px 0 64px; }
+    h1 { font-size: 40px; }
+    section { padding: 64px 0; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    .row .cmd { text-align: left; }
+    .facts { grid-template-columns: 1fr; gap: 24px; }
+    nav .links .hide-sm { display: none; }
+    .hide-sm { display: none; }
+    td.ar { font-size: 18px; }
+    .sl { font-size: 11px; line-height: 20px; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><img src="icon.png" alt="">Sakinah</a>
+    <a class="brand" href="#"><img src="icon.png" alt="">Sakinah <span class="ar">سكينة</span></a>
     <div class="links">
       <a class="hide-sm" href="#features">Features</a>
-      <a class="hide-sm" href="#tasbih">Tasbih</a>
-      <a href="#install">Install</a>
+      <a class="hide-sm" href="#install">Install</a>
       <a href="https://github.com/hassancode1/sakinah">GitHub</a>
     </div>
   </nav>
 
   <header class="hero">
     <div>
-      <h1>Sakinah<span class="ar">سكينة</span></h1>
-      <p class="lead">A calm companion for Claude Code. Prayer times, a tasbih counter, duas and words of encouragement, right where you work. Arabic and English.</p>
-      <blockquote class="ayah">
-        <span class="ar">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</span>
-        <small>Verily, in the remembrance of Allah do hearts find rest. Ar-Ra'd 13:28</small>
-      </blockquote>
-      <div class="cta">
-        <a class="btn primary" href="#install">Install in Claude Code</a>
-        <a class="btn ghost" href="https://github.com/hassancode1/sakinah">View on GitHub</a>
+      <h1>Prayer times and dhikr, right under your prompt</h1>
+      <p class="lead">Sakinah is a Claude Code plugin. It shows the next prayer, counts your tasbih and keeps a dua in view while you work, in Arabic and English. Nothing is sent to Claude.</p>
+      <div class="actions">
+        <a class="btn primary" href="#install">Install</a>
+        <a class="btn secondary" href="https://github.com/hassancode1/sakinah">View on GitHub</a>
       </div>
     </div>
 
-    <div class="term" aria-label="Preview of the Sakinah status line">
-      <div class="bar"><i></i><i></i><i></i></div>
-<pre><span class="prompt">&gt; </span><span class="t-muted">Refactor the auth module…</span>
+    <figure style="margin:0">
+      <div class="term" aria-label="Claude Code with the Sakinah status line">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body">
+          <div class="prompt"><b>&gt;</b>add pagination to the orders endpoint</div>
+<pre class="sl"><span class="gd">☾</span>  <span class="iv">Asr</span>  <span class="mu ar">العصر</span>  3:43 PM    <span class="gd">━━━━━━━━━━</span><span class="fa">━━━━</span>  in 17m
 
-<span class="t-gold">☾</span>  <span class="t-ivory">Asr</span>  <span class="t-muted t-ar">العصر</span>  3:43 PM      <span class="t-gold">━━━━━━━━━━</span><span class="t-faint">━━━━</span>  in 17m
+<span class="gd">◦</span>  Subḥān Allāh  <span class="gd">●●●●●●</span><span class="fa">●●●●●</span>  <span class="iv">12</span><span class="mu">/33</span>   <span class="mu">today</span> 45  <span class="gd">⌥A</span>
 
-<span class="t-gold">◦</span>  Subḥān Allāh  <span class="t-gold">●●●●●●</span><span class="t-faint">●●●●●</span>  <span class="t-ivory">12</span><span class="t-muted">/33</span>     <span class="t-muted">today</span> 45   <span class="t-gold">⌥A</span>
-
-<span class="t-gold">✦</span>  <span class="t-ivory t-ar">إن الله مع الصابرين</span>
-   Allah is with the patient       <span class="t-faint">Al-Baqarah 2:153</span></pre>
-      <div class="caption">The status line under your prompt. It updates every second.</div>
-    </div>
+<span class="gd">✦</span>  <span class="iv ar">إن الله مع الصابرين</span>
+   Allah is with the patient     <span class="mu">Al-Baqarah 2:153</span></pre>
+        </div>
+      </div>
+      <figcaption class="caption">The status line updates every second</figcaption>
+    </figure>
   </header>
 </div>
 
 <section id="features">
   <div class="wrap">
-    <p class="kicker">What it does</p>
-    <h2>Remembrance that fits around your work</h2>
-    <p class="sub">Everything is shown to you only. Nothing is added to Claude's context, so it uses no tokens and doesn't change how Claude works.</p>
-    <div class="grid">
-      <div class="card"><span class="glyph">☾</span><h3>Prayer reminders</h3><p>A gentle notice 20 minutes before each prayer, with an ayah or hadith. It never interrupts or blocks your session.</p></div>
-      <div class="card"><span class="glyph">●</span><h3>Tasbih counter</h3><p>Press <span class="key">⌥A</span> from anywhere on your Mac, or type <code>+</code>. Six sets of dhikr, one after another.</p></div>
-      <div class="card"><span class="glyph">✦</span><h3>Duas and encouragement</h3><p>Duas for forgiveness and verses on patience, hope and trust in Allah, changing every few minutes.</p></div>
-      <div class="card"><span class="glyph">◆</span><h3>Qibla</h3><p><code>/sakinah:qibla</code> draws a compass in your terminal with the bearing and distance to the Kaaba.</p></div>
-      <div class="card"><span class="glyph">✶</span><h3>Ramadan and Jumu'ah</h3><p>In Ramadan it counts down to Iftar and the end of Suhoor. On Fridays, Dhuhr shows as Jumu'ah.</p></div>
-      <div class="card"><span class="glyph">ع</span><h3>Arabic and English</h3><p>Every reminder in Arabic with its meaning and source, from the Qur'an and sahih hadith.</p></div>
+    <h2>What you get</h2>
+    <p class="intro">Everything is shown to you only. It is never added to Claude's context, so it uses no tokens and doesn't change how Claude works.</p>
+    <div class="rows">
+      <div class="row"><h3>Prayer reminders</h3><p>One notice 20 minutes before each prayer, with an ayah or hadith. It never blocks your work.</p><span class="cmd">automatic</span></div>
+      <div class="row"><h3>Status line</h3><p>The next prayer with a countdown, your tasbih count, and a dua or verse that changes every few minutes.</p><span class="cmd">/sakinah:statusline</span></div>
+      <div class="row"><h3>Tasbih counter</h3><p>Press <span class="key">⌥A</span> anywhere on your Mac, or type + in Claude Code. Six sets of dhikr, one after another.</p><span class="cmd">/sakinah:tasbih</span></div>
+      <div class="row"><h3>Prayer times</h3><p>Today's times and the Hijri date, calculated on your machine.</p><span class="cmd">/sakinah:times</span></div>
+      <div class="row"><h3>Qibla</h3><p>The bearing and distance to the Kaaba, drawn as a compass in your terminal.</p><span class="cmd">/sakinah:qibla</span></div>
+      <div class="row"><h3>Ramadan and Jumu'ah</h3><p>In Ramadan it counts down to Iftar and the end of Suhoor. On Fridays, Dhuhr shows as Jumu'ah.</p><span class="cmd">automatic</span></div>
     </div>
   </div>
 </section>
 
 <section id="tasbih">
-  <div class="wrap split">
-    <div>
-      <p class="kicker">Tasbih</p>
-      <h2>Count without leaving what you're doing</h2>
-      <p class="sub">Press <span class="key">⌥A</span> and the count goes up in your status line within a second. When you finish a set, it shows ✓ and moves to the next one.</p>
-      <p class="sub" style="margin-top:-18px">The keyboard shortcut uses the Mac Shortcuts app. <code style="font:13px 'JetBrains Mono',monospace;color:var(--gold-soft)">/sakinah:tasbih setup</code> opens it for you in one click. On other systems, type <code style="font:13px 'JetBrains Mono',monospace;color:var(--gold-soft)">+</code> and press Enter.</p>
-    </div>
-    <ul class="sets">
-      <li><span class="name">Tasbih of Fatimah</span><span class="n">33 · 33 · 34</span><span class="ar">سُبْحَانَ اللَّهِ · الْحَمْدُ لِلَّهِ · اللَّهُ أَكْبَرُ</span><span class="src">Bukhari 3705</span></li>
-      <li><span class="name">Istighfar</span><span class="n">×100</span><span class="ar">أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ</span><span class="src">Muslim 2702</span></li>
-      <li><span class="name">Tasbih and hamd</span><span class="n">×100</span><span class="ar">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</span><span class="src">Bukhari 6405</span></li>
-      <li><span class="name">Tahlil</span><span class="n">×100</span><span class="ar">لَا إِلَٰهَ إِلَّا اللَّهُ</span><span class="src">Tirmidhi 3383</span></li>
-      <li><span class="name">Salawat</span><span class="n">×100</span><span class="ar">اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ</span><span class="src">Muslim 408</span></li>
-      <li><span class="name">Hawqala</span><span class="n">×100</span><span class="ar">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</span><span class="src">Bukhari 6384</span></li>
-    </ul>
+  <div class="wrap">
+    <h2>The tasbih</h2>
+    <p class="intro">Each press counts one. When a set is complete, the counter moves to the next, and starts again after the last.</p>
+    <table>
+      <thead><tr><th>Dhikr</th><th class="r hide-sm">Arabic</th><th class="r">Count</th><th class="r hide-sm">Source</th></tr></thead>
+      <tbody>
+        <tr><td>Subḥān Allāh · Al-ḥamdu lillāh · Allāhu akbar</td><td class="ar hide-sm">سُبْحَانَ اللَّهِ · الْحَمْدُ لِلَّهِ · اللَّهُ أَكْبَرُ</td><td class="n">33 · 33 · 34</td><td class="src hide-sm">Bukhari 3705</td></tr>
+        <tr><td>Astaghfirullāh wa atūbu ilayh</td><td class="ar hide-sm">أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ</td><td class="n">100</td><td class="src hide-sm">Muslim 2702</td></tr>
+        <tr><td>Subḥān Allāhi wa biḥamdih</td><td class="ar hide-sm">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</td><td class="n">100</td><td class="src hide-sm">Bukhari 6405</td></tr>
+        <tr><td>Lā ilāha illā Allāh</td><td class="ar hide-sm">لَا إِلَٰهَ إِلَّا اللَّهُ</td><td class="n">100</td><td class="src hide-sm">Tirmidhi 3383</td></tr>
+        <tr><td>Allāhumma ṣalli ʿalā Muḥammad</td><td class="ar hide-sm">اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ</td><td class="n">100</td><td class="src hide-sm">Muslim 408</td></tr>
+        <tr><td>Lā ḥawla wa lā quwwata illā billāh</td><td class="ar hide-sm">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</td><td class="n">100</td><td class="src hide-sm">Bukhari 6384</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Where a hadith gives no number, 100 is used as a round count.</p>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
-    <p class="kicker">Install</p>
-    <h2>Ready in a minute</h2>
-    <p class="sub">No dependencies. Claude Code's built-in Node is enough.</p>
+    <h2>Install</h2>
+    <p class="intro">No dependencies. Claude Code's built-in Node is enough.</p>
     <div class="steps">
       <div class="step">
-        <span class="num">1</span>
-        <div>
-          <h3>Add the plugin</h3>
-          <p>Run these in Claude Code:</p>
-          <div class="code"><code>/plugin marketplace add hassancode1/sakinah</code><button class="copy">Copy</button></div>
-          <div class="code"><code>/plugin install sakinah@sakinah</code><button class="copy">Copy</button></div>
-        </div>
+        <h3><span class="mono">1</span>Add the plugin</h3>
+        <p>Run these in Claude Code</p>
+        <div class="code"><code>/plugin marketplace add hassancode1/sakinah</code><button class="copy">Copy</button></div>
+        <div class="code"><code>/plugin install sakinah@sakinah</code><button class="copy">Copy</button></div>
       </div>
       <div class="step">
-        <span class="num">2</span>
-        <div>
-          <h3>Turn on the status line</h3>
-          <p>Shows the next prayer, your tasbih and the words of encouragement under your prompt.</p>
-          <div class="code"><code>/sakinah:statusline</code><button class="copy">Copy</button></div>
-        </div>
+        <h3><span class="mono">2</span>Turn on the status line</h3>
+        <p>Adds the next prayer, your tasbih and a dua under your prompt</p>
+        <div class="code"><code>/sakinah:statusline</code><button class="copy">Copy</button></div>
       </div>
       <div class="step">
-        <span class="num">3</span>
-        <div>
-          <h3>Set up the tasbih shortcut (Mac, optional)</h3>
-          <p>Opens the shared <a href="https://www.icloud.com/shortcuts/efa8e77ee2314b749385277491606d94">Tasbih shortcut</a>. Click Add Shortcut, then pick <span class="key">⌥A</span> in its details.</p>
-          <div class="code"><code>/sakinah:tasbih setup</code><button class="copy">Copy</button></div>
-        </div>
+        <h3><span class="mono">3</span>Count with a key (Mac, optional)</h3>
+        <p>Opens the shared <a href="https://www.icloud.com/shortcuts/efa8e77ee2314b749385277491606d94">Tasbih shortcut</a>. Click Add Shortcut, then choose <span class="key">⌥A</span> in its details.</p>
+        <div class="code"><code>/sakinah:tasbih setup</code><button class="copy">Copy</button></div>
       </div>
     </div>
   </div>
@@ -243,19 +235,18 @@
 
 <section id="privacy">
   <div class="wrap">
-    <p class="kicker">Privacy</p>
-    <h2>Quiet by design</h2>
-    <p class="sub">Sakinah keeps what it needs on your machine.</p>
-    <div class="privacy">
-      <div class="card"><h3>City-level location</h3><p>Detected from your IP via ipwho.is (or ipapi.co), at most once a day, and cached in <code>~/.sakinah</code>. Or set your coordinates yourself.</p></div>
-      <div class="card"><h3>Calculated locally</h3><p>Prayer times and the qibla are worked out on your computer. No prayer-time API is involved.</p></div>
-      <div class="card"><h3>Nothing sent to Claude</h3><p>Reminders and tasbih counts are shown to you only and never added to Claude's context.</p></div>
+    <h2>Privacy</h2>
+    <p class="intro">Sakinah keeps what it needs on your machine.</p>
+    <div class="facts">
+      <div><h3>City-level location</h3><p>Found from your IP through ipwho.is (or ipapi.co) at most once a day and saved in ~/.sakinah. You can set your coordinates yourself instead.</p></div>
+      <div><h3>Calculated locally</h3><p>Prayer times and the qibla are worked out on your computer. No prayer-time service is used.</p></div>
+      <div><h3>Nothing sent to Claude</h3><p>Reminders and your tasbih count are shown to you only.</p></div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap row">
+  <div class="wrap">
     <span>Made by Hassan Jaeh · <a href="https://github.com/hassancode1/sakinah">GitHub</a> · MIT license</span>
     <span class="ar">وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ</span>
   </div>
@@ -264,11 +255,9 @@
 <script>
   document.querySelectorAll('.copy').forEach((b) => {
     b.addEventListener('click', async () => {
-      const text = b.previousElementSibling.textContent;
-      try { await navigator.clipboard.writeText(text); } catch { return; }
+      try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); } catch { return; }
       b.textContent = 'Copied';
-      b.classList.add('done');
-      setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500);
+      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
     });
   });
 </script>
