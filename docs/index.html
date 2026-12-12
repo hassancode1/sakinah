@@ -481,6 +481,29 @@
     }, () => { note.textContent = 'Location not shared. Showing Makkah.'; }, { maximumAge: 600000, timeout: 10000 });
   });
 
+  // ── Copy buttons ─────────────────────────────────────────────────────────
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+  }
+  document.querySelectorAll('.copy').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await copyText(b.previousElementSibling.textContent); } catch {
+        const r = document.createRange(); r.selectNodeContents(b.previousElementSibling);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        b.textContent = 'Press ⌘C'; return;
+      }
+      b.textContent = 'Copied';
+      clearTimeout(b._t);
+      b._t = setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+
   function tick() { renderSheet(); renderPrayerLine(); }
   renderTasbih(); renderWords(); tick();
   setInterval(tick, 15000);
