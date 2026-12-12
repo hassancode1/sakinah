@@ -63,12 +63,17 @@ use no tokens and don't change how Claude works.
 
 ## Install
 
+Paste this in your terminal, then start Claude Code:
+
 ```
-/plugin marketplace add hassancode1/sakinah
-/plugin install sakinah@sakinah
+claude plugin marketplace add hassancode1/sakinah && claude plugin install sakinah@sakinah
 ```
 
-It needs no setup and no dependencies. Claude Code's built-in Node is enough.
+That's all. The first session finds your location and turns on the status line (unless you already have
+one of your own, which is never replaced). No dependencies: Claude Code's built-in Node is enough.
+
+Already inside Claude Code? Run `/plugin marketplace add hassancode1/sakinah`, then
+`/plugin install sakinah@sakinah`, then `/sakinah:setup`.
 
 ## How location works
 

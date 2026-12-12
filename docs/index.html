@@ -142,7 +142,7 @@
   .step h3 .mono { color: var(--gold); margin-right: 8px; font-size: 14px; }
   .step p { margin: 0 0 12px; color: var(--text-2); font-size: 15px; }
   .code { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--raised); border-radius: 10px; padding: 8px 8px 8px 16px; margin-bottom: 8px; }
-  .code code { font: 14px/24px "JetBrains Mono", monospace; overflow-x: auto; white-space: nowrap; }
+  .code code { min-width: 0; font: 14px/24px "JetBrains Mono", monospace; overflow-x: auto; white-space: nowrap; }
   .copy { flex: none; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); color: var(--text-2); font: 500 13px "Instrument Sans", sans-serif; cursor: pointer; transition: color 150ms var(--ease), border-color 150ms var(--ease); }
   .copy:hover { color: var(--text); border-color: rgba(31, 27, 22, 0.24); }
 
@@ -276,21 +276,16 @@
 <section id="install">
   <div class="wrap">
     <h2>Install</h2>
-    <p class="intro">No dependencies. Claude Code's built-in Node is enough.</p>
+    <p class="intro">One line, then start Claude Code. The status line turns itself on. No dependencies.</p>
     <div class="steps">
       <div class="step">
-        <h3><span class="mono">1</span>Add the plugin</h3>
-        <p>Run these in Claude Code</p>
-        <div class="code"><code>/plugin marketplace add hassancode1/sakinah</code><button class="copy">Copy</button></div>
-        <div class="code"><code>/plugin install sakinah@sakinah</code><button class="copy">Copy</button></div>
+        <h3><span class="mono">1</span>Install</h3>
+        <p>Paste this in your terminal</p>
+        <div class="code"><code>claude plugin marketplace add hassancode1/sakinah &amp;&amp; claude plugin install sakinah@sakinah</code><button class="copy">Copy</button></div>
+        <p class="note">Already in Claude Code? Run <span class="mono">/plugin marketplace add hassancode1/sakinah</span>, <span class="mono">/plugin install sakinah@sakinah</span>, then <span class="mono">/sakinah:setup</span>.</p>
       </div>
       <div class="step">
-        <h3><span class="mono">2</span>Turn on the status line</h3>
-        <p>Adds the next prayer, your tasbih and a dua under your prompt</p>
-        <div class="code"><code>/sakinah:statusline</code><button class="copy">Copy</button></div>
-      </div>
-      <div class="step">
-        <h3><span class="mono">3</span>Count with a key (Mac, optional)</h3>
+        <h3><span class="mono">2</span>Count with a key (Mac, optional)</h3>
         <p>Opens the shared <a href="https://www.icloud.com/shortcuts/efa8e77ee2314b749385277491606d94">Tasbih shortcut</a>. Click Add Shortcut, then choose <span class="key">⌥A</span> in its details.</p>
         <div class="code"><code>/sakinah:tasbih setup</code><button class="copy">Copy</button></div>
       </div>

@@ -14,6 +14,7 @@ const { getLocation } = require('./location');
 const { upcoming, settingsFor, fmtTime, fmtDuration, arabicMinutes } = require('./schedule');
 const { TAWAKKUL, PRAYER_REMINDERS, pick } = require('./content');
 const { writeShim, writeTasbihShim } = require('./shim');
+const { ensureStatusLine } = require('./settings');
 const tasbih = require('./tasbih');
 const { shape } = require('./arabic');
 
@@ -25,9 +26,21 @@ async function sessionStart() {
     if (fs.existsSync(path.join(store.DIR, 'statusline.js'))) writeShim();
     if (fs.existsSync(path.join(store.DIR, 'tasbih'))) writeTasbihShim();
   } catch {}
+  // First session after install: turn on the status line, so there is nothing to set up.
+  // Only once, so a user who later removes it does not get it back.
+  let firstRun = null;
+  try {
+    const config = store.read('config.json', {});
+    if (!config.setupAt) {
+      firstRun = ensureStatusLine().status;
+      store.write('config.json', { ...config, setupAt: new Date().toISOString() });
+    }
+  } catch {}
   const loc = await getLocation({ allowNetwork: true });
   const t = pick(TAWAKKUL);
   const lines = [`☾ Sakinah · سكينة`];
+  if (firstRun === 'added') lines.push('Status line is on: the next prayer, your tasbih and a dua, under your prompt.');
+  if (firstRun === 'other') lines.push('You already have a status line, so it was left as it is. /sakinah:setup offers to switch.');
   if (loc) {
     const next = upcoming(loc)[0];
     if (next) {

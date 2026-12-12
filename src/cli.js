@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// sakinah CLI:  times | refresh | qibla | tasbih [reset|next|setup] | count [n] | statusline | statusline-config
-const { writeShim, writeTasbihShim } = require('./shim');
+// sakinah CLI:  setup | times | refresh | qibla | tasbih [reset|next|setup] | count [n] | statusline | statusline-config
+const { writeTasbihShim } = require('./shim');
 const { getLocation } = require('./location');
 const { around, upcoming, dayTimes, settingsFor, localDate, fmtTime, fmtDuration, METHODS } = require('./schedule');
 const { words } = require('./content');
@@ -8,6 +8,7 @@ const store = require('./store');
 const { hijri } = require('./hijri');
 const { shape, stripMarks } = require('./arabic');
 const tasbih = require('./tasbih');
+const { ensureStatusLine, SETTINGS } = require('./settings');
 const { qiblaBearing, distanceKm, cardinal, compass } = require('./qibla');
 
 const place = (loc) => [loc.city, loc.country].filter(Boolean).join(', ');
@@ -233,24 +234,50 @@ async function qibla() {
   console.log(`   Face ${cardinal(b)}, ${Math.round(b)}° clockwise from North. A phone compass may need correcting for magnetic declination.`);
 }
 
-function statuslineConfig() {
-  const shim = writeShim();
-  console.log(JSON.stringify({ statusLine: { type: 'command', command: `node "${shim}"`, refreshInterval: 1 } }, null, 2));
+// `/sakinah:setup`: everything in one go. Finds the location (the status line never touches
+// the network) and turns on the status line, unless the user already has another one.
+async function setup() {
+  const loc = await getLocation({ allowNetwork: true });
+  const sl = ensureStatusLine();
+  const config = store.read('config.json', {});
+  if (!config.setupAt) store.write('config.json', { ...config, setupAt: new Date().toISOString() });
+
+  console.log('☾ Sakinah · سكينة\n');
+  if (loc) {
+    const s = settingsFor(loc);
+    console.log(`  ✓ Location   ${place(loc) || 'found'} · ${METHODS[s.method].name}`);
+  } else {
+    console.log(`  ✗ Location   ${NO_LOCATION}`);
+  }
+  if (sl.status === 'added') console.log('  ✓ Status line turned on (under your prompt)');
+  else if (sl.status === 'present') console.log('  ✓ Status line already on');
+  else if (sl.status === 'other') console.log(`  • Status line: you already have one, so it was left as it is.\n    STATUSLINE_CONFLICT ${JSON.stringify(sl.existing)}`);
+  else console.log(`  ✗ Status line: could not update ${SETTINGS} (${sl.error})`);
+
+  if (loc) {
+    const next = upcoming(loc)[0];
+    if (next) console.log(`\n  Next prayer: ${next.name.en} ${fmtTime(next.at, loc.timezone)} (in ${fmtDuration(next.at - Date.now())}) · ${next.name.ar}`);
+  }
+  console.log('\n  📿 Count tasbih: type + and press Enter. It never reaches Claude.');
+  if (process.platform === 'darwin') console.log('     Want a hotkey that works anywhere? /sakinah:tasbih setup');
+  console.log('  /sakinah:times · /sakinah:qibla · /sakinah:tasbih');
 }
 
 const cmd = process.argv[2] || 'times';
 const run = {
+  setup,
   times: () => times(),
   refresh: () => times({ force: true }),
   qibla,
   tasbih: async () => tasbihCmd(process.argv[3]),
   count: async () => count(process.argv[3]),
   statusline,
-  'statusline-config': async () => statuslineConfig(),
+  // Older name for setup, kept so the /sakinah:statusline command still works.
+  'statusline-config': setup,
 }[cmd];
 
 if (!run) {
-  console.log('Usage: sakinah [times|refresh|qibla|tasbih [reset|next|setup]|count [n]|statusline|statusline-config]');
+  console.log('Usage: sakinah [setup|times|refresh|qibla|tasbih [reset|next|setup]|count [n]|statusline|statusline-config]');
 } else {
   run().catch((e) => console.log(`Sakinah error: ${e.message}`));
 }
