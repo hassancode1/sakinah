@@ -3,6 +3,8 @@
 > أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
 > *Verily, in the remembrance of Allah do hearts find rest.* — Ar-Ra'd 13:28
 
+**Website:** https://sakinah.shaidamrr.workers.dev
+
 A Claude Code plugin that gently reminds you of prayer times, keeps a word of encouragement in view,
 helps you count your tasbih, and reminds you that every outcome is in the hands of Allah. Arabic and English.
 
