@@ -8,7 +8,7 @@ const store = require('./store');
 const { hijri } = require('./hijri');
 const { shape, stripMarks } = require('./arabic');
 const tasbih = require('./tasbih');
-const { ensureStatusLine, SETTINGS } = require('./settings');
+const { ensureStatusLine, installId, SETTINGS } = require('./settings');
 const { qiblaBearing, distanceKm, cardinal, compass } = require('./qibla');
 
 const place = (loc) => [loc.city, loc.country].filter(Boolean).join(', ');
@@ -240,7 +240,10 @@ async function setup() {
   const loc = await getLocation({ allowNetwork: true });
   const sl = ensureStatusLine();
   const config = store.read('config.json', {});
-  if (!config.setupAt) store.write('config.json', { ...config, setupAt: new Date().toISOString() });
+  const id = installId();
+  if (!config.setupAt || (id && config.installId !== id)) {
+    store.write('config.json', { ...config, setupAt: config.setupAt || new Date().toISOString(), ...(id && { installId: id }) });
+  }
 
   console.log('☾ Sakinah · سكينة\n');
   if (loc) {

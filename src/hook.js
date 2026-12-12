@@ -14,7 +14,7 @@ const { getLocation } = require('./location');
 const { upcoming, settingsFor, fmtTime, fmtDuration, arabicMinutes } = require('./schedule');
 const { TAWAKKUL, PRAYER_REMINDERS, pick } = require('./content');
 const { writeShim, writeTasbihShim } = require('./shim');
-const { ensureStatusLine } = require('./settings');
+const { ensureStatusLine, installId } = require('./settings');
 const tasbih = require('./tasbih');
 const { shape } = require('./arabic');
 
@@ -22,29 +22,41 @@ const say = (msg) => process.stdout.write(JSON.stringify({ systemMessage: msg })
 
 // First run after install: turn on the status line, so there is nothing to set up.
 // Runs from SessionStart, or from the first prompt when the plugin was installed mid-session
-// (SessionStart has already passed then). Only once, so a user who removes the status line
-// later does not get it back. Returns the status line result, or null if already done.
+// (SessionStart has already passed then). Once per install: a user who removes the status
+// line later does not get it back on an update, but a reinstall sets things up again.
+// Returns the status line result, or null if already done.
 function firstRunSetup() {
   try {
     const config = store.read('config.json', {});
-    if (config.setupAt) return null;
+    const id = installId();
+    if (config.setupAt && (!id || config.installId === id)) return null;
+    if (config.setupAt && !config.installId) {
+      // Set up by 0.5.1 or older, which kept no install id: record it, nothing to redo.
+      store.write('config.json', { ...config, installId: id });
+      return null;
+    }
     const status = ensureStatusLine().status;
-    store.write('config.json', { ...config, setupAt: new Date().toISOString() });
+    store.write('config.json', { ...config, setupAt: new Date().toISOString(), ...(id && { installId: id }) });
     return status;
   } catch {
     return null;
   }
 }
 
-const STATUS_ON = 'Status line is on: the next prayer, your tasbih and a dua, under your prompt.';
-const STATUS_OTHER = 'You already have a status line, so it was left as it is. /sakinah:setup offers to switch.';
-
-async function sessionStart() {
-  // Keep the status line shim pointing at this (possibly updated) install.
+// Keep the shims pointing at this install. After an update or a reinstall the old cache
+// folder can be gone, and the status line would show nothing until this runs.
+function refreshShims() {
   try {
     if (fs.existsSync(path.join(store.DIR, 'statusline.js'))) writeShim();
     if (fs.existsSync(path.join(store.DIR, 'tasbih'))) writeTasbihShim();
   } catch {}
+}
+
+const STATUS_ON = 'Status line is on: the next prayer, your tasbih and a dua, under your prompt.';
+const STATUS_OTHER = 'You already have a status line, so it was left as it is. /sakinah:setup offers to switch.';
+
+async function sessionStart() {
+  refreshShims();
   const firstRun = firstRunSetup();
   const loc = await getLocation({ allowNetwork: true });
   const t = pick(TAWAKKUL);
@@ -113,6 +125,7 @@ function readStdin() {
 async function prompt() {
   let input = {};
   try { input = JSON.parse(await readStdin()); } catch {}
+  refreshShims();
   const firstRun = firstRunSetup();
   if (firstRun) {
     // Find the location in the background: the hook must answer quickly, and the

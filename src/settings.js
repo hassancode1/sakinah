@@ -37,4 +37,21 @@ function ensureStatusLine() {
   return { status: 'added' };
 }
 
-module.exports = { ensureStatusLine, SETTINGS };
+// When this copy of the plugin was installed, from Claude Code's install record.
+// A reinstall gets a new installedAt; an update keeps it (only lastUpdated changes).
+// Null if the record cannot be read: then setup simply runs once, as before.
+function installId() {
+  try {
+    const root = path.dirname(__dirname);
+    const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+    const record = JSON.parse(fs.readFileSync(path.join(base, 'plugins', 'installed_plugins.json'), 'utf8'));
+    for (const entries of Object.values(record.plugins || {})) {
+      for (const e of [].concat(entries)) {
+        if (e && e.installPath && path.resolve(e.installPath) === root) return e.installedAt || null;
+      }
+    }
+  } catch {}
+  return null;
+}
+
+module.exports = { ensureStatusLine, installId, SETTINGS };
