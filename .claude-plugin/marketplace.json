@@ -1,0 +1,14 @@
+{
+  "name": "sakinah",
+  "owner": {
+    "name": "Sakinah"
+  },
+  "plugins": [
+    {
+      "name": "sakinah",
+      "source": "./",
+      "description": "Prayer time reminders, a tasbih counter, duas and encouragement for Claude Code — in Arabic and English."
+    }
+  ],
+  "description": "Islamic reminders for Claude Code: prayer times, azkar and tawakkul."
+}
