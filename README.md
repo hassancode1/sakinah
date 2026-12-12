@@ -73,7 +73,7 @@ That's all. The first session finds your location and turns on the status line (
 one of your own, which is never replaced). No dependencies: Claude Code's built-in Node is enough.
 
 Already inside Claude Code? Run `/plugin marketplace add hassancode1/sakinah`, then
-`/plugin install sakinah@sakinah`, then `/sakinah:setup`.
+`/plugin install sakinah@sakinah`. The status line turns on with your next message.
 
 ## How location works
 

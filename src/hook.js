@@ -20,27 +20,37 @@ const { shape } = require('./arabic');
 
 const say = (msg) => process.stdout.write(JSON.stringify({ systemMessage: msg }));
 
+// First run after install: turn on the status line, so there is nothing to set up.
+// Runs from SessionStart, or from the first prompt when the plugin was installed mid-session
+// (SessionStart has already passed then). Only once, so a user who removes the status line
+// later does not get it back. Returns the status line result, or null if already done.
+function firstRunSetup() {
+  try {
+    const config = store.read('config.json', {});
+    if (config.setupAt) return null;
+    const status = ensureStatusLine().status;
+    store.write('config.json', { ...config, setupAt: new Date().toISOString() });
+    return status;
+  } catch {
+    return null;
+  }
+}
+
+const STATUS_ON = 'Status line is on: the next prayer, your tasbih and a dua, under your prompt.';
+const STATUS_OTHER = 'You already have a status line, so it was left as it is. /sakinah:setup offers to switch.';
+
 async function sessionStart() {
   // Keep the status line shim pointing at this (possibly updated) install.
   try {
     if (fs.existsSync(path.join(store.DIR, 'statusline.js'))) writeShim();
     if (fs.existsSync(path.join(store.DIR, 'tasbih'))) writeTasbihShim();
   } catch {}
-  // First session after install: turn on the status line, so there is nothing to set up.
-  // Only once, so a user who later removes it does not get it back.
-  let firstRun = null;
-  try {
-    const config = store.read('config.json', {});
-    if (!config.setupAt) {
-      firstRun = ensureStatusLine().status;
-      store.write('config.json', { ...config, setupAt: new Date().toISOString() });
-    }
-  } catch {}
+  const firstRun = firstRunSetup();
   const loc = await getLocation({ allowNetwork: true });
   const t = pick(TAWAKKUL);
   const lines = [`☾ Sakinah · سكينة`];
-  if (firstRun === 'added') lines.push('Status line is on: the next prayer, your tasbih and a dua, under your prompt.');
-  if (firstRun === 'other') lines.push('You already have a status line, so it was left as it is. /sakinah:setup offers to switch.');
+  if (firstRun === 'added') lines.push(STATUS_ON);
+  if (firstRun === 'other') lines.push(STATUS_OTHER);
   if (loc) {
     const next = upcoming(loc)[0];
     if (next) {
@@ -103,7 +113,24 @@ function readStdin() {
 async function prompt() {
   let input = {};
   try { input = JSON.parse(await readStdin()); } catch {}
+  const firstRun = firstRunSetup();
+  if (firstRun) {
+    // Find the location in the background: the hook must answer quickly, and the
+    // status line picks the location up within a second once it is saved.
+    try {
+      require('child_process')
+        .spawn(process.execPath, [path.join(__dirname, 'cli.js'), 'locate'], { detached: true, stdio: 'ignore' })
+        .unref();
+    } catch {}
+  }
   const n = tasbih.parse(input.prompt);
+  if (!n && firstRun) {
+    const lines = ['☾ Sakinah is installed · سكينة'];
+    if (firstRun === 'added') lines.push(STATUS_ON);
+    if (firstRun === 'other') lines.push(STATUS_OTHER);
+    lines.push('📿 Tasbih: type + and press Enter to count · /sakinah:times for today\'s prayers');
+    return say(lines.join('\n'));
+  }
   if (!n) return check();
   const t = tasbih.add(n);
   const { phrase, done, setDone, set } = tasbih.said(t);

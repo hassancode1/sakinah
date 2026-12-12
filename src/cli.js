@@ -266,6 +266,8 @@ async function setup() {
 const cmd = process.argv[2] || 'times';
 const run = {
   setup,
+  // Quiet location lookup, run in the background by the first-prompt hook.
+  locate: async () => { await getLocation({ allowNetwork: true }); },
   times: () => times(),
   refresh: () => times({ force: true }),
   qibla,
