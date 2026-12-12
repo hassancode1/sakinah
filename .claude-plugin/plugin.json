@@ -2,8 +2,9 @@
   "name": "sakinah",
   "version": "0.4.0",
   "description": "Prayer time reminders, a tasbih counter, duas and encouragement for Claude Code — in Arabic and English. سكينة",
+  "icon": "./.claude-plugin/icon.png",
   "author": {
-    "name": "hassancode1",
+    "name": "Hassan Jaeh",
     "url": "https://github.com/hassancode1"
   },
   "repository": "https://github.com/hassancode1/sakinah",

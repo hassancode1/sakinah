@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#1d3046"/>
+      <stop offset="1" stop-color="#0a121d"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d58e"/>
+      <stop offset="1" stop-color="#c9963f"/>
+    </linearGradient>
+    <radialGradient id="bead" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#f7e2ad"/>
+      <stop offset="0.55" stop-color="#d7af5f"/>
+      <stop offset="1" stop-color="#9c7230"/>
+    </radialGradient>
+    <mask id="moon">
+      <rect width="1024" height="1024" fill="black"/>
+      <circle cx="470" cy="400" r="230" fill="white"/>
+      <circle cx="565" cy="335" r="200" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#gold)" mask="url(#moon)"/>
+  <path d="M700,250 L712,286 L748,298 L712,310 L700,346 L688,310 L652,298 L688,286 Z" fill="#fff3cf"/>
+  <circle cx="790" cy="420" r="7" fill="#fff3cf" opacity="0.7"/>
+  <circle cx="640" cy="200" r="5" fill="#fff3cf" opacity="0.55"/>
+  <path d="M757.7,627.1 L731.9,659.1 L702.0,687.2 L668.4,711.0 L632.0,730.0 L593.3,743.8 L553.0,752.2 L512.0,755.0 L471.0,752.2 L430.7,743.8 L392.0,730.0 L355.6,711.0 L322.0,687.2 L292.1,659.1 L266.3,627.1" fill="none" stroke="#b8893c" stroke-width="5"/>
+  <line x1="512" y1="755" x2="512" y2="850" stroke="#d7af5f" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="757.7" cy="627.1" r="25" fill="url(#bead)"/>
+<circle cx="731.9" cy="659.1" r="25" fill="url(#bead)"/>
+<circle cx="702.0" cy="687.2" r="25" fill="url(#bead)"/>
+<circle cx="668.4" cy="711.0" r="25" fill="url(#bead)"/>
+<circle cx="632.0" cy="730.0" r="25" fill="url(#bead)"/>
+<circle cx="593.3" cy="743.8" r="25" fill="url(#bead)"/>
+<circle cx="553.0" cy="752.2" r="25" fill="url(#bead)"/>
+<circle cx="512.0" cy="755.0" r="25" fill="url(#bead)"/>
+<circle cx="471.0" cy="752.2" r="25" fill="url(#bead)"/>
+<circle cx="430.7" cy="743.8" r="25" fill="url(#bead)"/>
+<circle cx="392.0" cy="730.0" r="25" fill="url(#bead)"/>
+<circle cx="355.6" cy="711.0" r="25" fill="url(#bead)"/>
+<circle cx="322.0" cy="687.2" r="25" fill="url(#bead)"/>
+<circle cx="292.1" cy="659.1" r="25" fill="url(#bead)"/>
+<circle cx="266.3" cy="627.1" r="25" fill="url(#bead)"/>
+  <ellipse cx="512" cy="800" rx="20" ry="28" fill="url(#bead)"/>
+  <line x1="512" y1="850" x2="486" y2="925" stroke="#d7af5f" stroke-width="5" stroke-linecap="round"/><line x1="512" y1="850" x2="499" y2="925" stroke="#d7af5f" stroke-width="5" stroke-linecap="round"/><line x1="512" y1="850" x2="512" y2="925" stroke="#d7af5f" stroke-width="5" stroke-linecap="round"/><line x1="512" y1="850" x2="525" y2="925" stroke="#d7af5f" stroke-width="5" stroke-linecap="round"/><line x1="512" y1="850" x2="538" y2="925" stroke="#d7af5f" stroke-width="5" stroke-linecap="round"/><rect x="497" y="838" width="30" height="16" rx="6" fill="#c9963f"/>
+</svg>
