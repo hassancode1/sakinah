@@ -17,11 +17,13 @@
   :root {
     --page: #ffffff;
     --raised: #f6f3ed;
+    --paper: #fbf8f2;
     --line: rgba(31, 27, 22, 0.09);
     --text: #1f1b16;
     --text-2: #5e554a;
     --muted: #7b7266;
     --gold: #9a6b1f;         /* gold as ink: 5.1:1 on white */
+    --gold-soft: #d7af5f;
     --term: #0d1117;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -54,35 +56,69 @@
   h1 { font-family: Newsreader, serif; font-weight: 400; font-size: 60px; line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 20px; }
   .lead { font-size: 19px; line-height: 30px; color: var(--text-2); margin: 0 0 32px; max-width: 34rem; }
   .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 10px; font-weight: 500; font-size: 15px; text-decoration: none; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
+  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 10px; font-weight: 500; font-size: 15px; text-decoration: none; cursor: pointer; border: 0; font-family: inherit; transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease); }
   .btn:active { transform: scale(0.98); }
   .btn.primary { background: var(--text); color: #fff; }
   .btn.primary:hover { background: #3a332b; }
-  .btn.secondary { background: var(--page); border: 1px solid var(--line); }
+  .btn.secondary { background: var(--page); border: 1px solid var(--line); color: var(--text); }
   .btn.secondary:hover { border-color: rgba(31, 27, 22, 0.24); }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .btn.small { height: 36px; padding: 0 14px; font-size: 14px; }
+  a:focus-visible, button:focus-visible, .term:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-  /* The terminal: the one rich element */
-  .term { background: var(--term); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06); overflow: hidden; }
+  /* The terminal: the one rich element, and it works */
+  .term { background: var(--term); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06); overflow: hidden; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
   .term .bar { display: flex; gap: 8px; padding: 14px 16px; }
   .term .bar i { width: 12px; height: 12px; border-radius: 50%; background: #262c36; }
   .term .body { padding: 4px 24px 24px; }
   .prompt { border: 1px solid #262c36; border-radius: 8px; padding: 12px 16px; font: 13px/20px "JetBrains Mono", monospace; color: #c9d1d9; margin-bottom: 20px; }
   .prompt b { color: #6e7681; font-weight: 400; margin-right: 8px; }
+  .prompt .caret { display: inline-block; width: 7px; height: 15px; background: #6e7681; vertical-align: -2px; margin-left: 2px; }
   .sl { font: 13px/24px "JetBrains Mono", monospace; color: #c9d1d9; white-space: pre; overflow-x: auto; margin: 0; font-variant-numeric: tabular-nums; }
   .sl .iv { color: #fbf3dc; font-weight: 500; }
-  .sl .gd { color: #d7af5f; }
+  .sl .gd { color: var(--gold-soft); }
+  .sl .am { color: #ffaf33; }
   .sl .mu { color: #8b949e; }
   .sl .fa { color: #30363d; }
   .sl .ar { font-size: 15px; }
-  .caption { font-size: 14px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+  .sl .line { display: block; }
+  #words { transition: opacity 300ms var(--ease); }
+  #words.fade { opacity: 0; }
+  .bead { transition: color 150ms var(--ease); }
+  .try { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 14px 0 0; }
 
   /* Sections */
   section { padding: 96px 0; border-top: 1px solid var(--line); }
   h2 { font-family: Newsreader, serif; font-weight: 400; font-size: 36px; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 12px; }
   .intro { color: var(--text-2); max-width: 36rem; margin: 0 0 48px; font-size: 17px; }
 
-  /* What you get: a plain list, like a timetable */
+  /* Today: a printed prayer timetable */
+  .today { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: center; }
+  .today > * { min-width: 0; }
+  .today .intro { margin-bottom: 24px; }
+  .today .small-print { color: var(--muted); font-size: 14px; margin: 16px 0 0; max-width: 30rem; }
+  .sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 28px 32px 20px; box-shadow: 0 8px 24px rgba(31,27,22,0.05); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .sheet-head .place { font-family: Newsreader, serif; font-size: 24px; letter-spacing: -0.01em; }
+  .sheet-head .dates { text-align: right; font-size: 13px; color: var(--muted); line-height: 20px; }
+  .sheet-head .dates .ar { font-size: 15px; color: var(--text-2); display: block; }
+  .times { list-style: none; margin: 0; padding: 0; }
+  .times li { display: grid; grid-template-columns: 1fr auto 96px; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); position: relative; transition: color 200ms var(--ease); }
+  .times li:last-child { border-bottom: 0; }
+  .times .en { font-size: 16px; }
+  .times .en small { color: var(--muted); font-size: 13px; margin-left: 8px; }
+  .times .ar { font-size: 19px; color: var(--text-2); }
+  .times .t { font: 500 15px "JetBrains Mono", monospace; text-align: right; font-variant-numeric: tabular-nums; }
+  .times li.sunrise { color: var(--muted); }
+  .times li.sunrise .ar, .times li.sunrise .t { color: var(--muted); font-weight: 400; }
+  .times li.next { color: var(--text); }
+  .times li.next::before { content: ""; position: absolute; left: -32px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+  .times li.next .en { font-weight: 600; }
+  .times li.next .t { color: var(--gold); }
+  .times li.past .en, .times li.past .t { color: var(--muted); }
+  .times .left { color: var(--gold); font-size: 13px; font-weight: 500; margin-left: 8px; }
+  .sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  /* What you get: a plain list */
   .rows { border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: 220px 1fr 220px; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
   .row h3 { margin: 0; font-size: 16px; font-weight: 500; }
@@ -120,16 +156,27 @@
   footer a { color: var(--text-2); }
   footer .ar { font-size: 18px; color: var(--gold); }
 
+  /* One entrance on load */
+  .rise { animation: rise 450ms var(--ease) both; }
+  .rise.d1 { animation-delay: 60ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rise { animation: none; }
+    #words, .bead, .times li { transition: none; }
+  }
+
   @media (max-width: 880px) {
     .wrap { padding: 0 24px; }
-    .hero { grid-template-columns: 1fr; gap: 48px; padding: 48px 0 64px; }
+    .hero, .today { grid-template-columns: 1fr; gap: 48px; }
+    .hero { padding: 48px 0 64px; }
     h1 { font-size: 40px; }
     section { padding: 64px 0; }
+    .sheet { padding: 24px 24px 16px; }
+    .times li.next::before { left: -24px; }
     .row { grid-template-columns: 1fr; gap: 4px; }
     .row .cmd { text-align: left; }
     .facts { grid-template-columns: 1fr; gap: 24px; }
-    nav .links .hide-sm { display: none; }
-    .hide-sm { display: none; }
+    nav .links .hide-sm, .hide-sm { display: none; }
     td.ar { font-size: 18px; }
     .sl { font-size: 11px; line-height: 20px; }
   }
@@ -140,6 +187,7 @@
   <nav>
     <a class="brand" href="#"><img src="icon.png" alt="">Sakinah <span class="ar">سكينة</span></a>
     <div class="links">
+      <a class="hide-sm" href="#today">Today</a>
       <a class="hide-sm" href="#features">Features</a>
       <a class="hide-sm" href="#install">Install</a>
       <a href="https://github.com/hassancode1/sakinah">GitHub</a>
@@ -147,7 +195,7 @@
   </nav>
 
   <header class="hero">
-    <div>
+    <div class="rise">
       <h1>Prayer times and dhikr, right under your prompt</h1>
       <p class="lead">Sakinah is a Claude Code plugin. It shows the next prayer, counts your tasbih and keeps a dua in view while you work, in Arabic and English. Nothing is sent to Claude.</p>
       <div class="actions">
@@ -156,23 +204,40 @@
       </div>
     </div>
 
-    <figure style="margin:0">
-      <div class="term" aria-label="Claude Code with the Sakinah status line">
+    <figure class="rise d1" style="margin:0">
+      <div class="term" id="term" tabindex="0" role="button" aria-label="Sakinah status line. Press Option A, plus, or click to count tasbih">
         <div class="bar"><i></i><i></i><i></i></div>
         <div class="body">
-          <div class="prompt"><b>&gt;</b>add pagination to the orders endpoint</div>
-<pre class="sl"><span class="gd">☾</span>  <span class="iv">Asr</span>  <span class="mu ar">العصر</span>  3:43 PM    <span class="gd">━━━━━━━━━━</span><span class="fa">━━━━</span>  in 17m
-
-<span class="gd">◦</span>  Subḥān Allāh  <span class="gd">●●●●●●</span><span class="fa">●●●●●</span>  <span class="iv">12</span><span class="mu">/33</span>   <span class="mu">today</span> 45  <span class="gd">⌥A</span>
-
-<span class="gd">✦</span>  <span class="iv ar">إن الله مع الصابرين</span>
-   Allah is with the patient     <span class="mu">Al-Baqarah 2:153</span></pre>
+          <div class="prompt"><b>&gt;</b>add pagination to the orders endpoint<span class="caret"></span></div>
+<pre class="sl"><span class="line" id="prayer"><span class="gd">☾</span>  <span class="iv">Asr</span>  <span class="mu ar">العصر</span>  3:43 PM    <span class="gd">━━━━━━━━━━</span><span class="fa">━━━━</span>  in 17m</span>
+<span class="line" id="tasbih"><span class="gd">◦</span>  Subḥān Allāh  <span class="gd">●●●●●●</span><span class="fa">●●●●●</span>  <span class="iv">12</span><span class="mu">/33</span>   <span class="mu">today</span> 45  <span class="gd">⌥A</span></span>
+<span class="line" id="words"><span class="gd">✦</span>  <span class="iv ar">إن الله مع الصابرين</span>
+   Allah is with the patient     <span class="mu">Al-Baqarah 2:153</span></span></pre>
         </div>
       </div>
-      <figcaption class="caption">The status line updates every second</figcaption>
+      <figcaption class="try">Try it: press <span class="key">⌥A</span> or tap the terminal to count</figcaption>
     </figure>
   </header>
 </div>
+
+<section id="today">
+  <div class="wrap today">
+    <div>
+      <h2>Worked out for where you are</h2>
+      <p class="intro">Sakinah calculates prayer times on your computer from your city, using the method common in your country. This is the same calculation, running in your browser.</p>
+      <button class="btn secondary small" id="locate">Use my location</button>
+      <p class="small-print" id="locate-note">Your location stays in this page. Nothing is sent anywhere.</p>
+    </div>
+    <div class="sheet" aria-live="polite">
+      <div class="sheet-head">
+        <span class="place" id="place">Makkah</span>
+        <span class="dates"><span class="ar" id="hijri-ar"></span><span id="dates"></span></span>
+      </div>
+      <ul class="times" id="times"></ul>
+      <div class="sheet-foot"><span id="method">Umm al-Qura method</span><span id="clock" class="mono"></span></div>
+    </div>
+  </div>
+</section>
 
 <section id="features">
   <div class="wrap">
@@ -189,7 +254,7 @@
   </div>
 </section>
 
-<section id="tasbih">
+<section id="tasbih-sets">
   <div class="wrap">
     <h2>The tasbih</h2>
     <p class="intro">Each press counts one. When a set is complete, the counter moves to the next, and starts again after the last.</p>
@@ -252,14 +317,174 @@
   </div>
 </footer>
 
+<script src="praytimes.js"></script>
 <script>
-  document.querySelectorAll('.copy').forEach((b) => {
-    b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); } catch { return; }
-      b.textContent = 'Copied';
-      setTimeout(() => { b.textContent = 'Copy'; }, 1500);
-    });
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Location: Makkah until the visitor shares theirs ─────────────────────
+  let loc = { name: 'Makkah', lat: 21.4225, lng: 39.8262, tz: 'Asia/Riyadh', method: 'Makkah', methodName: 'Umm al-Qura method' };
+
+  const NAMES = {
+    fajr: ['Fajr', 'الفجر'], sunrise: ['Sunrise', 'الشروق'], dhuhr: ['Dhuhr', 'الظهر'],
+    jumuah: ["Jumu'ah", 'الجمعة'], asr: ['Asr', 'العصر'], maghrib: ['Maghrib', 'المغرب'], isha: ['Isha', 'العشاء'],
+  };
+  const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+  // The calendar date in a time zone, as { y, m, d }.
+  function ymd(date, tz) {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);
+    const g = (t) => Number(p.find((x) => x.type === t).value);
+    return { y: g('year'), m: g('month'), d: g('day') };
+  }
+  const addDay = ({ y, m, d }, n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+  const isFriday = ({ y, m, d }) => new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 5;
+  const fmt = (date) => date.toLocaleTimeString('en-US', { timeZone: loc.tz, hour: 'numeric', minute: '2-digit' });
+  function dur(ms) {
+    const m = Math.max(0, Math.round(ms / 60000));
+    return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  }
+
+  function day(date) {
+    const t = PrayTimes.computeTimes(date, loc.lat, loc.lng, loc.method, 'Standard');
+    return ['fajr', 'sunrise', ...PRAYERS.slice(1)].map((k) => ({
+      key: k, name: NAMES[k === 'dhuhr' && isFriday(date) ? 'jumuah' : k], at: t[k],
+    }));
+  }
+
+  function state(now = new Date()) {
+    const today = ymd(now, loc.tz);
+    const rows = day(today);
+    const prayers = [...day(addDay(today, -1)), ...rows, ...day(addDay(today, 1))].filter((p) => p.key !== 'sunrise');
+    const i = prayers.findIndex((p) => p.at > now);
+    return { today, rows, next: prayers[i], prev: prayers[i - 1] };
+  }
+
+  // ── The timetable sheet ──────────────────────────────────────────────────
+  function renderSheet() {
+    const now = new Date();
+    const { today, rows, next } = state(now);
+    $('place').textContent = loc.name;
+    $('method').textContent = loc.methodName;
+    const greg = new Date(Date.UTC(today.y, today.m - 1, today.d, 12)).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+    let hijri = '';
+    try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: loc.tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch {}
+    $('hijri-ar').textContent = hijri;
+    $('dates').textContent = greg;
+    $('times').innerHTML = rows.map((p) => {
+      const isNext = next && p.key === next.key && +p.at === +next.at;
+      const cls = p.key === 'sunrise' ? 'sunrise' : isNext ? 'next' : p.at < now ? 'past' : '';
+      const left = isNext ? `<span class="left">in ${dur(p.at - now)}</span>` : '';
+      return `<li class="${cls}"><span class="en">${p.name[0]}${left}</span><span class="ar">${p.name[1]}</span><span class="t">${fmt(p.at)}</span></li>`;
+    }).join('');
+    $('clock').textContent = `Now ${fmt(now)}`;
+  }
+
+  // ── The status line in the hero ──────────────────────────────────────────
+  const bar = (f, w, cls) => { const n = Math.max(0, Math.min(w, Math.round(f * w))); return `<span class="${cls}">${'━'.repeat(n)}</span><span class="fa">${'━'.repeat(w - n)}</span>`; };
+
+  function renderPrayerLine() {
+    const now = new Date();
+    const { next, prev } = state(now);
+    if (!next) return;
+    const left = next.at - now;
+    const near = left <= 20 * 60000;
+    const f = prev ? (now - prev.at) / (next.at - prev.at) : 0;
+    const cls = near ? 'am' : 'gd';
+    const label = `${next.name[0]}`.padEnd(8);
+    $('prayer').innerHTML = `<span class="gd">☾</span>  <span class="iv">${label}</span><span class="mu ar">${next.name[1]}</span>  ${fmt(next.at).padStart(8)}  ${bar(f, 14, cls)}  <span class="${near ? 'am' : ''}">in ${dur(left)}</span>`;
+  }
+
+  // Tasbih: the same sets as the plugin.
+  const CYCLE = [
+    ['Subḥān Allāh', 33], ['Al-ḥamdu lillāh', 33], ['Allāhu akbar', 34],
+    ['Astaghfirullāh', 100], ['Subḥān Allāhi wa biḥamdih', 100], ['Lā ilāha illā Allāh', 100],
+    ['Allāhumma ṣalli ʿalā Muḥammad', 100], ['Lā ḥawla wa lā quwwata illā billāh', 100],
+  ];
+  const t = { i: 0, done: 12, today: 45, complete: false, timer: null };
+
+  function renderTasbih() {
+    const [name, n] = CYCLE[t.i];
+    const filled = Math.round((t.done / n) * 11);
+    const beads = `<span class="gd bead">${'●'.repeat(filled)}</span><span class="fa bead">${'●'.repeat(11 - filled)}</span>`;
+    const status = t.complete ? `<span class="gd">✓ complete</span>` : `<span class="iv">${t.done}</span><span class="mu">/${n}</span>`;
+    const short = name.length <= 16;
+    const tail = short ? `   <span class="mu">today</span> ${t.today}  <span class="gd">⌥A</span>` : '';
+    $('tasbih').innerHTML = `<span class="gd">◦</span>  ${esc(short ? name.padEnd(16) : name)}  ${beads}  ${status}${tail}`;
+  }
+
+  function count() {
+    if (t.complete) { clearTimeout(t.timer); advance(); }
+    const n = CYCLE[t.i][1];
+    t.done += 1; t.today += 1;
+    if (t.done >= n) {
+      t.done = n; t.complete = true;
+      t.timer = setTimeout(advance, 1500);
+    }
+    renderTasbih();
+  }
+  function advance() {
+    if (!t.complete) return;
+    t.complete = false; t.done = 0; t.i = (t.i + 1) % CYCLE.length;
+    renderTasbih();
+  }
+
+  const term = $('term');
+  term.addEventListener('click', count);
+  term.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); count(); } });
+  document.addEventListener('keydown', (e) => {
+    const typing = /input|textarea/i.test(e.target.tagName);
+    if (typing) return;
+    if ((e.altKey && e.code === 'KeyA') || e.key === '+') { e.preventDefault(); count(); }
   });
+
+  // Words: encouragement and duas take turns, as in the plugin.
+  const WORDS = [
+    ['إن الله مع الصابرين', 'Allah is with the patient', 'Al-Baqarah 2:153'],
+    ['أستغفر الله وأتوب إليه', 'I seek Allah’s forgiveness', 'Bukhari 6307'],
+    ['فإن مع العسر يسرا', 'With hardship comes ease', 'Ash-Sharh 94:5'],
+    ['ربنا آتنا في الدنيا حسنة', 'Our Lord, give us good', 'Al-Baqarah 2:201'],
+    ['لا تقنطوا من رحمة الله', 'Never despair of Allah’s mercy', 'Az-Zumar 39:53'],
+    ['رب اشرح لي صدري', 'My Lord, expand my chest', 'Ta-Ha 20:25'],
+    ['اعقلها وتوكل', 'Do your part, then trust Allah', 'Tirmidhi 2517'],
+    ['اللهم إنك عفو تحب العفو فاعف عني', 'O Allah, pardon me', 'Tirmidhi 3513'],
+  ];
+  let w = 0;
+  function renderWords() {
+    const [ar, en, ref] = WORDS[w];
+    $('words').innerHTML = `<span class="gd">✦</span>  <span class="iv ar">${ar}</span>\n   ${esc(en.padEnd(27))}  <span class="mu">${ref}</span>`;
+  }
+  setInterval(() => {
+    w = (w + 1) % WORDS.length;
+    if (reduced) return renderWords();
+    $('words').classList.add('fade');
+    setTimeout(() => { renderWords(); $('words').classList.remove('fade'); }, 300);
+  }, 6000);
+
+  // ── Use my location ──────────────────────────────────────────────────────
+  $('locate').addEventListener('click', () => {
+    const note = $('locate-note');
+    if (!navigator.geolocation) { note.textContent = 'Your browser cannot share a location. Showing Makkah.'; return; }
+    note.textContent = 'Asking your browser for your location…';
+    navigator.geolocation.getCurrentPosition((pos) => {
+      loc = {
+        name: 'Where you are',
+        lat: pos.coords.latitude, lng: pos.coords.longitude,
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        method: 'MWL', methodName: 'Muslim World League method',
+      };
+      note.textContent = 'Shown for your location. The plugin picks the method used in your country.';
+      $('locate').textContent = 'Location in use';
+      tick();
+    }, () => { note.textContent = 'Location not shared. Showing Makkah.'; }, { maximumAge: 600000, timeout: 10000 });
+  });
+
+  function tick() { renderSheet(); renderPrayerLine(); }
+  renderTasbih(); renderWords(); tick();
+  setInterval(tick, 15000);
+})();
 </script>
 </body>
 </html>
