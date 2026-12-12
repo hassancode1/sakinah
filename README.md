@@ -62,7 +62,7 @@ use no tokens and don't change how Claude works.
 ## Install
 
 ```
-/plugin marketplace add <github-user>/sakinah
+/plugin marketplace add hassancode1/sakinah
 /plugin install sakinah@sakinah
 ```
 
