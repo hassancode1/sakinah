@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// sakinah CLI:  setup | times | refresh | qibla | tasbih [reset|next|setup] | count [n] | statusline | statusline-config
+// sakinah CLI:  setup | uninstall | times | refresh | qibla | tasbih [reset|next|setup] | count [n] | statusline | statusline-config
 const { writeTasbihShim } = require('./shim');
 const { getLocation } = require('./location');
 const { around, upcoming, dayTimes, settingsFor, localDate, fmtTime, fmtDuration, METHODS } = require('./schedule');
@@ -8,7 +8,7 @@ const store = require('./store');
 const { hijri } = require('./hijri');
 const { shape, stripMarks } = require('./arabic');
 const tasbih = require('./tasbih');
-const { ensureStatusLine, installId, SETTINGS } = require('./settings');
+const { ensureStatusLine, removeStatusLine, installId, SETTINGS } = require('./settings');
 const { qiblaBearing, distanceKm, cardinal, compass } = require('./qibla');
 
 const place = (loc) => [loc.city, loc.country].filter(Boolean).join(', ');
@@ -266,6 +266,29 @@ async function setup() {
   console.log('  /sakinah:times · /sakinah:qibla · /sakinah:tasbih');
 }
 
+// `/sakinah:uninstall`: undoes what setup did. Takes out the status line and deletes ~/.sakinah.
+// The plugin itself is removed with `claude plugin uninstall sakinah@sakinah`.
+async function uninstall() {
+  const fs = require('fs');
+  const sl = removeStatusLine();
+  let removed = false;
+  try {
+    if (fs.existsSync(store.DIR)) {
+      fs.rmSync(store.DIR, { recursive: true, force: true });
+      removed = true;
+    }
+  } catch (e) {
+    console.log(`  ✗ Could not delete ${store.DIR} (${e.message})`);
+  }
+  console.log('☾ Sakinah · uninstall\n');
+  if (sl.status === 'removed') console.log('  ✓ Status line removed');
+  else if (sl.status === 'other') console.log('  • Status line: yours is not Sakinah\'s, so it was left as it is');
+  else if (sl.status === 'error') console.log(`  ✗ Status line: could not update ${SETTINGS} (${sl.error})`);
+  else console.log('  ✓ No Sakinah status line to remove');
+  console.log(removed ? `  ✓ Deleted ${store.DIR}` : `  ✓ ${store.DIR} was already gone`);
+  if (process.platform === 'darwin') console.log('  • If you added the Tasbih keyboard shortcut, delete it in the Shortcuts app.');
+}
+
 const cmd = process.argv[2] || 'times';
 const run = {
   setup,
@@ -277,12 +300,13 @@ const run = {
   tasbih: async () => tasbihCmd(process.argv[3]),
   count: async () => count(process.argv[3]),
   statusline,
+  uninstall,
   // Older name for setup, kept so the /sakinah:statusline command still works.
   'statusline-config': setup,
 }[cmd];
 
 if (!run) {
-  console.log('Usage: sakinah [setup|times|refresh|qibla|tasbih [reset|next|setup]|count [n]|statusline|statusline-config]');
+  console.log('Usage: sakinah [setup|times|refresh|qibla|tasbih [reset|next|setup]|count [n]|statusline|statusline-config|uninstall]');
 } else {
   run().catch((e) => console.log(`Sakinah error: ${e.message}`));
 }

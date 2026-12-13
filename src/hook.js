@@ -14,7 +14,7 @@ const { getLocation } = require('./location');
 const { upcoming, settingsFor, fmtTime, fmtDuration, arabicMinutes } = require('./schedule');
 const { TAWAKKUL, PRAYER_REMINDERS, pick } = require('./content');
 const { writeShim, writeTasbihShim } = require('./shim');
-const { ensureStatusLine, installId } = require('./settings');
+const { ensureStatusLine, installId, isInstalled } = require('./settings');
 const tasbih = require('./tasbih');
 const { shape } = require('./arabic');
 
@@ -156,4 +156,7 @@ async function prompt() {
 }
 
 const cmd = process.argv[2];
+// Uninstalled during this session: the hooks can still fire until it ends. Do nothing,
+// so ~/.sakinah and the status line are not brought back.
+if (isInstalled() === false) process.exit(0);
 ({ 'session-start': sessionStart, prompt }[cmd] || check)().catch(() => {}).finally(() => process.exit(0));

@@ -75,6 +75,24 @@ one of your own, which is never replaced). No dependencies: Claude Code's built-
 Already inside Claude Code? Run `/plugin marketplace add hassancode1/sakinah`, then
 `/plugin install sakinah@sakinah`. The status line turns on with your next message.
 
+## Uninstall
+
+Inside Claude Code, run:
+
+```
+/sakinah:uninstall
+```
+
+It takes out the status line, deletes `~/.sakinah` and uninstalls the plugin. Restart Claude Code to finish.
+A status line of your own is never touched. If you added the Tasbih keyboard shortcut, delete it in the Shortcuts app.
+
+Already removed the plugin with `claude plugin uninstall`? That leaves the status line and `~/.sakinah` behind.
+Clear them with:
+
+```
+rm -rf ~/.sakinah && node -e 'const f=require("os").homedir()+"/.claude/settings.json",fs=require("fs"),s=JSON.parse(fs.readFileSync(f));if((s.statusLine?.command||"").includes(".sakinah")){delete s.statusLine;fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")}'
+```
+
 ## How location works
 
 Your approximate location (city level) is detected from your IP address via
